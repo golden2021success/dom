@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Registered Courses</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #fff;
+            color: #000;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Navbar */
+        .navbar {
+            background-color: #2B1176;
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar .logo {
+            display: flex;
+            align-items: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .navbar .logo img {
+            height: 30px;
+            margin-right: 10px;
+        }
+
+        .navbar .nav-links {
+            display: flex;
+            align-items: center;
+        }
+
+        .navbar .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        .navbar .nav-links a:hover {
+            color: #AE9719;
+        }
+
+        .navbar .logout-btn {
+            background-color: #AE9719;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-left: 20px;
+        }
+
+        h2 {
+            color: #2B1176;
+            margin: 20px;
+        }
+
+        .semester-group {
+            background: white;
+            padding: 15px;
+            margin: 20px;
+            border-left: 5px solid #AE9719;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th,
+        td {
+            padding: 8px 10px;
+            border: 1px solid #ccc;
+            text-align: left;
+        }
+
+        .header-info {
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #444;
+        }
+
+        .total {
+            font-weight: bold;
+            margin-top: 10px;
+            text-align: right;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="navbar">
+        <div class="logo">
+            <img src="du_logo.png" alt="Logo"> DOMINION UNIVERSITY
+        </div>
+        <div class="nav-links">
+            <a href="profile.html">Profile</a>
+            <a href="enroll_courses.html">Enroll Courses</a>
+            <a href="registered_courses.html">Registered Courses</a>
+            <a href="print_slip.html">Print Slip</a>
+            <button class="logout-btn" id="logoutBtn">Log Out</button>
+        </div>
+    </div>
+
+    <h2>Registered Courses</h2>
+    <div id="courses-container">Loading courses...</div>
+
+    <script type="module">
+        import { auth, db } from './firebase-config.js';
+        import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+        const container = document.getElementById('courses-container');
+
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                alert("Please log in to view your registered courses.");
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const semestersRef = collection(db, 'registeredCourses', user.uid, 'semesters');
+            const snapshot = await getDocs(semestersRef);
+
+            if (snapshot.empty) {
+                container.innerHTML = "<p>No registered courses found.</p>";
+                return;
+            }
+
+            const groupedBySemester = {};
+
+            snapshot.forEach(doc => {
+                const data = doc.data();
+                const semKey = `${data.semester} Semester - ${data.session}`;
+                if (!groupedBySemester[semKey]) groupedBySemester[semKey] = [];
+                groupedBySemester[semKey].push(data);
+            });
+
+            container.innerHTML = '';
+
+            for (const semester in groupedBySemester) {
+                const entries = groupedBySemester[semester];
+                const firstEntry = entries[0];
+
+                const div = document.createElement('div');
+                div.className = 'semester-group';
+
+                const header = `
+                    <div class="header-info">
+                      <strong>${semester}</strong><br>
+                      Faculty: ${firstEntry.faculty} | Department: ${firstEntry.department} | Program: ${firstEntry.program} | Level: ${firstEntry.level}
+                    </div>
+                `;
+
+                let totalUnits = 0;
+                let rows = '';
+
+                entries.forEach(entry => {
+                    entry.courses.forEach(course => {
+                        totalUnits += course.unit;
+                        rows += `
+                            <tr>
+                                <td>${course.code}</td>
+                                <td>${course.title}</td>
+                                <td>${course.unit}</td>
+                            </tr>
+                        `;
+                    });
+                });
+
+                const table = `
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Course Code</th>
+                          <th>Course Title</th>
+                          <th>Unit</th>
+                        </tr>
+                      </thead>
+                      <tbody>${rows}</tbody>
+                    </table>
+                    <div class="total">Total Units: ${totalUnits}</div>
+                `;
+
+                div.innerHTML = header + table;
+                container.appendChild(div);
+            }
+        });
+
+        document.getElementById("logoutBtn").addEventListener("click", () => {
+            signOut(auth)
+                .then(() => {
+                    window.location.href = "landing_page.html";
+                })
+                .catch((error) => {
+                    console.error("Logout error:", error);
+                });
+        });
+    </script>
+
+</body>
+
+</html>

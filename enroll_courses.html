@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enroll Courses</title>
+    <style>
+        /* Navbar */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #2B1176;
+            padding: 15px 30px;
+            color: white;
+        }
+
+        .logo img {
+            height: 40px;
+            margin-right: 10px;
+        }
+
+        .du {
+            margin-right: auto;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+        }
+
+        .nav-links li {
+            margin: 0 15px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 16px;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #AE9719;
+        }
+
+        .logout-btn {
+            background-color: #AE9719;
+            border: none;
+            padding: 10px 15px;
+            color: white;
+            cursor: pointer;
+            transition: background 0.3s;
+            width: 80px;
+        }
+
+        .logout-btn:hover {
+            background-color: #FFD700;
+        }
+
+        /* Enroll Course */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        .container {
+            max-width: 40%;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #2B1176;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        select,
+        button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        .courses-list,
+        .selected-courses {
+            margin-top: 30px;
+        }
+
+        .selected-courses ul {
+            list-style-type: none;
+            padding: 0;
+            font-size: .9rem;
+        }
+
+        .selected-courses li {
+            background: #eee;
+            margin-bottom: 10px;
+            padding: 10px;
+            border-left: 5px solid #2B1176;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .remove-btn {
+            background-color: red;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            width: 80px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .submit-btn {
+            background-color: #2B1176;
+            color: white;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            background-color: #AE9719;
+        }
+
+        .total-units {
+            font-weight: bold;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">
+            <img src="du_logo.png" alt="Dominion University Logo">
+        </div>
+        <div class="du">DOMINION UNIVERSITY</div>
+        <ul class="nav-links">
+            <li><a href="dashboard.html">Profile</a></li>
+            <li><a href="enroll_courses.html">Enroll Courses</a></li>
+            <li><a href="registered_courses.html">Registered Courses</a></li>
+            <li><a href="print_slip.html">Print Slip</a></li>
+        </ul>
+        <button class="logout-btn" id="logoutBtn">Log Out</button>
+    </nav>
+
+    <div class="container">
+        <h2>Enroll Courses</h2>
+
+        <label for="session">Session</label>
+        <select id="session">
+            <option value="">--Select Session--</option>
+            <option>2023/2024</option>
+            <option>2024/2025</option>
+            <option>2025/2026</option>
+            <option>2026/2027</option>
+            <option>2027/2028</option>
+            <option>2028/2029</option>
+            <option>2030/2031</option>
+        </select>
+
+        <label for="semester">Semester</label>
+        <select id="semester">
+            <option value="">--Select Semester--</option>
+            <option>Alpha</option>
+            <option>Omega</option>
+        </select>
+
+        <label for="faculty">Faculty</label>
+        <select id="faculty">
+            <option value="">--Select Faculty--</option>
+            <option value="Faculty of Allied Health Sciences">Faculty of Allied Health Sciences</option>
+            <option value="Faculty of Computing and Applied Sciences">Faculty of Computing and Applied Sciences</option>
+            <option value="Faculty of Arts, Social and Management Sciences">Faculty of Arts, Social and Management Sciences</option>
+        </select>
+
+        <label for="department">Department</label>
+        <select id="department">
+            <option value="">--Select Department--</option>
+        </select>
+
+        <label for="program">Program</label>
+        <select id="program">
+            <option value="">--Select Program--</option>
+        </select>
+
+        <label for="level">Level</label>
+        <select id="level">
+            <option value="">--Select Level--</option>
+            <option>100</option>
+            <option>200</option>
+            <option>300</option>
+            <option>400</option>
+        </select>
+
+        <div class="courses-list">
+            <label for="available-courses">Available Courses (CCMAS & BMAS)</label>
+            <select id="available-courses" multiple size="8">
+                <option value="CSC101" data-unit="3">CSC101 - Introduction to Computer (3 Units)</option>
+                <option value="MTH101" data-unit="3">MTH101 - Calculus I (3 Units)</option>
+                <option value="CHM101" data-unit="3">CHM101 - General Chemistry (3 Units)</option>
+                <option value="GST101" data-unit="2">GST101 - Use of English (2 Units)</option>
+                <option value="PHY101" data-unit="3">PHY101 - General Physics (3 Units)</option>
+                <option value="BIO101" data-unit="3">BIO101 - General Biology (3 Units)</option>
+                <option value="CSC102" data-unit="3">CSC102 - Introduction to Programming (3 Units)</option>
+                <option value="GST102" data-unit="2">GST102 - Nigerian Peoples and Culture (2 Units)</option>
+                <option value="GST111" data-unit="2">GST111 - Communication in English (2 Units)</option>
+                <option value="COS101" data-unit="3">COS101 - Introduction to Computing Sciences (3 Units)</option>
+                <option value="CSS101" data-unit="3">CSS101 - Introduction to Criminology (3 Units)</option>
+                <option value="ECO101" data-unit="2">ECO101 - Principles of Economics I (2 Units)</option>
+                <option value="GST121" data-unit="2">GST121 - Use of Library & ICT (2 Units)</option>
+                <option value="CSC421" data-unit="3">CSC421 - Net-centric Computing (3 Units)</option>
+                <option value="COS409" data-unit="2">COS409 - Research Methodology (2 Units)</option>
+                <option value="BCH401" data-unit="2">BCH401 - Advanced Enzymology (2 Units)</option>
+                <option value="MCB405" data-unit="2">MCB405 - Epidemiology & Public Health (2 Units)</option>
+            </select>
+        </div>
+
+        <div class="selected-courses">
+            <h3>Selected Courses</h3>
+            <ul id="selected-courses-list"></ul>
+            <div class="total-units" id="total-units">Total Units: 0</div>
+        </div>
+
+        <button class="submit-btn" onclick="submitCourses()">Submit Courses</button>
+    </div>
+
+    <!-- <script type="module">
+        // Faculty dropdown logic
+        const facultyData = {
+            "Faculty of Allied Health Sciences": {
+                "Department of Nursing": ["B.Sc. Nursing"],
+                "Department of Medical Laboratory Science": ["B.Sc. Medical Laboratory Science"],
+                "Department of Public Health": ["B.Sc. Public Health"]
+            },
+            "Faculty of Computing and Applied Sciences": {
+                "Department of Computer Sciences": ["B.Sc. Computer Science", "B.Sc. Cyber Security", "B.Sc. Software Engineering"],
+                "Department of Biological Sciences": ["B.Sc. Microbiology"],
+                "Department of Chemical Sciences": ["B.Sc. Biochemistry", "B.Sc. Industrial Chemistry"]
+            },
+            "Faculty of Arts, Social and Management Sciences": {
+                "Department of Management Sciences": ["B.Sc. Business Administration", "B.Sc. Industrial Relations & Personnel Management"],
+                "Department of Mass Communication": ["B.Sc. Mass Communication"],
+                "Department of Economics": ["B.Sc. Economics"]
+            }
+        };
+
+        const facultySelect = document.getElementById('faculty');
+        const departmentSelect = document.getElementById('department');
+        const programSelect = document.getElementById('program');
+
+        facultySelect.addEventListener('change', () => {
+            const selectedFaculty = facultySelect.value;
+            departmentSelect.innerHTML = '<option value="">--Select Department--</option>';
+            programSelect.innerHTML = '<option value="">--Select Program--</option>';
+
+            if (selectedFaculty) {
+                const departments = Object.keys(facultyData[selectedFaculty]);
+                departments.forEach(dept => {
+                    const option = document.createElement('option');
+                    option.value = dept;
+                    option.textContent = dept;
+                    departmentSelect.appendChild(option);
+                });
+            }
+        });
+
+        departmentSelect.addEventListener('change', () => {
+            const selectedFaculty = facultySelect.value;
+            const selectedDept = departmentSelect.value;
+            programSelect.innerHTML = '<option value="">--Select Program--</option>';
+
+            if (selectedFaculty && selectedDept) {
+                const programs = facultyData[selectedFaculty][selectedDept];
+                programs.forEach(prog => {
+                    const option = document.createElement('option');
+                    option.value = prog;
+                    option.textContent = prog;
+                    programSelect.appendChild(option);
+                });
+            }
+        });
+
+        // Course selection logic
+        const availableCourses = document.getElementById('available-courses');
+        const selectedCoursesList = document.getElementById('selected-courses-list');
+        const totalUnitsDisplay = document.getElementById('total-units');
+        const selectedCourses = new Map();
+
+        availableCourses.addEventListener('change', () => {
+            Array.from(availableCourses.selectedOptions).forEach(option => {
+                if (!selectedCourses.has(option.value)) {
+                    selectedCourses.set(option.value, {
+                        title: option.textContent,
+                        unit: parseInt(option.getAttribute('data-unit'))
+                    });
+                }
+            });
+
+            // Deselect to allow same course selection again later
+            Array.from(availableCourses.selectedOptions).forEach(option => option.selected = false);
+
+            renderSelectedCourses();
+        });
+
+        function renderSelectedCourses() {
+            selectedCoursesList.innerHTML = '';
+            let totalUnits = 0;
+            selectedCourses.forEach((course, code) => {
+                totalUnits += course.unit;
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <span>${course.title}</span>
+                    <button class="remove-btn" onclick="removeCourse('${code}')">Remove</button>
+                `;
+                selectedCoursesList.appendChild(li);
+            });
+            totalUnitsDisplay.textContent = `Total Units: ${totalUnits}`;
+        }
+
+        function removeCourse(code) {
+            selectedCourses.delete(code);
+            renderSelectedCourses();
+        }
+
+        // function submitCourses() {
+        //     const data = Array.from(selectedCourses.entries()).map(([code, course]) => ({ code, ...course }));
+        //     console.log("Submitted Courses:", data);
+        //     alert("Courses submitted successfully! Check the console for submitted data.");
+        // }
+
+
+       
+  // ... your existing firebaseConfig and initialization
+
+                const auth = firebase.auth();
+                const db = firebase.firestore();
+
+                function submitCourses() {
+    const user = auth.currentUser;
+                if (!user) {
+                    alert("User not logged in.");
+                return;
+    }
+
+                const selectedSession = document.getElementById("session").value;
+                const selectedSemester = document.getElementById("semester").value;
+                const selectedFaculty = document.getElementById("faculty").value;
+                const selectedDepartment = document.getElementById("department").value;
+                const selectedProgram = document.getElementById("program").value;
+                const selectedLevel = document.getElementById("level").value;
+
+                if (!selectedSession || !selectedSemester || !selectedFaculty || !selectedDepartment || !selectedProgram || !selectedLevel) {
+                    alert("Please fill out all dropdown fields.");
+                return;
+    }
+
+    const courses = Array.from(selectedCourses.entries()).map(([code, course]) => ({
+                    code,
+                    title: course.title,
+                unit: course.unit
+    }));
+
+                if (courses.length === 0) {
+                    alert("Please select at least one course.");
+                return;
+    }
+
+                const data = {
+                    session: selectedSession,
+                semester: selectedSemester,
+                faculty: selectedFaculty,
+                department: selectedDepartment,
+                program: selectedProgram,
+                level: selectedLevel,
+                courses: courses,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+    };
+
+                db.collection("registeredCourses")
+                .doc(user.uid)
+                .collection("semesters")
+                .add(data)
+      .then(() => {
+                    alert("Courses submitted successfully!");
+                console.log("Submitted to Firestore:", data);
+      })
+      .catch((error) => {
+                    console.error("Error submitting courses:", error);
+                alert("Error submitting courses.");
+      });
+  }
+
+
+    </script> -->
+
+
+    <script type="module">
+        import { auth, db } from './firebase-config.js';
+        import { collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+        // Faculty dropdown logic
+        const facultyData = {
+            "Faculty of Allied Health Sciences": {
+                "Department of Nursing": ["B.Sc. Nursing"],
+                "Department of Medical Laboratory Science": ["B.Sc. Medical Laboratory Science"],
+                "Department of Public Health": ["B.Sc. Public Health"]
+            },
+            "Faculty of Computing and Applied Sciences": {
+                "Department of Computer Sciences": ["B.Sc. Computer Science", "B.Sc. Cyber Security", "B.Sc. Software Engineering"],
+                "Department of Biological Sciences": ["B.Sc. Microbiology"],
+                "Department of Chemical Sciences": ["B.Sc. Biochemistry", "B.Sc. Industrial Chemistry"]
+            },
+            "Faculty of Arts, Social and Management Sciences": {
+                "Department of Management Sciences": ["B.Sc. Business Administration", "B.Sc. Industrial Relations & Personnel Management"],
+                "Department of Mass Communication": ["B.Sc. Mass Communication"],
+                "Department of Economics": ["B.Sc. Economics"]
+            }
+        };
+
+        const facultySelect = document.getElementById('faculty');
+        const departmentSelect = document.getElementById('department');
+        const programSelect = document.getElementById('program');
+
+        facultySelect.addEventListener('change', () => {
+            const selectedFaculty = facultySelect.value;
+            departmentSelect.innerHTML = '<option value="">--Select Department--</option>';
+            programSelect.innerHTML = '<option value="">--Select Program--</option>';
+
+            if (selectedFaculty) {
+                const departments = Object.keys(facultyData[selectedFaculty]);
+                departments.forEach(dept => {
+                    const option = document.createElement('option');
+                    option.value = dept;
+                    option.textContent = dept;
+                    departmentSelect.appendChild(option);
+                });
+            }
+        });
+
+        departmentSelect.addEventListener('change', () => {
+            const selectedFaculty = facultySelect.value;
+            const selectedDept = departmentSelect.value;
+            programSelect.innerHTML = '<option value="">--Select Program--</option>';
+
+            if (selectedFaculty && selectedDept) {
+                const programs = facultyData[selectedFaculty][selectedDept];
+                programs.forEach(prog => {
+                    const option = document.createElement('option');
+                    option.value = prog;
+                    option.textContent = prog;
+                    programSelect.appendChild(option);
+                });
+            }
+        });
+
+        // Course selection logic
+        const availableCourses = document.getElementById('available-courses');
+        const selectedCoursesList = document.getElementById('selected-courses-list');
+        const totalUnitsDisplay = document.getElementById('total-units');
+        const selectedCourses = new Map();
+
+        availableCourses.addEventListener('change', () => {
+            Array.from(availableCourses.selectedOptions).forEach(option => {
+                if (!selectedCourses.has(option.value)) {
+                    selectedCourses.set(option.value, {
+                        title: option.textContent,
+                        unit: parseInt(option.getAttribute('data-unit'))
+                    });
+                }
+            });
+
+            Array.from(availableCourses.selectedOptions).forEach(option => option.selected = false);
+            renderSelectedCourses();
+        });
+
+        function renderSelectedCourses() {
+            selectedCoursesList.innerHTML = '';
+            let totalUnits = 0;
+            selectedCourses.forEach((course, code) => {
+                totalUnits += course.unit;
+                const li = document.createElement('li');
+                li.innerHTML = `
+                  <span>${course.title}</span>
+                  <button class="remove-btn" onclick="removeCourse('${code}')">Remove</button>
+                `;
+                selectedCoursesList.appendChild(li);
+            });
+            totalUnitsDisplay.textContent = `Total Units: ${totalUnits}`;
+        }
+
+        window.removeCourse = function (code) {
+            selectedCourses.delete(code);
+            renderSelectedCourses();
+        };
+
+        // Submit to Firestore
+        window.submitCourses = async function () {
+            const user = auth.currentUser;
+            if (!user) {
+                alert("User not logged in.");
+                return;
+            }
+
+            const selectedSession = document.getElementById("session").value;
+            const selectedSemester = document.getElementById("semester").value;
+            const selectedFaculty = facultySelect.value;
+            const selectedDepartment = departmentSelect.value;
+            const selectedProgram = programSelect.value;
+            const selectedLevel = document.getElementById("level").value;
+
+            if (!selectedSession || !selectedSemester || !selectedFaculty || !selectedDepartment || !selectedProgram || !selectedLevel) {
+                alert("Please fill out all dropdown fields.");
+                return;
+            }
+
+            const courses = Array.from(selectedCourses.entries()).map(([code, course]) => ({
+                code,
+                title: course.title,
+                unit: course.unit
+            }));
+
+            if (courses.length === 0) {
+                alert("Please select at least one course.");
+                return;
+            }
+
+            const data = {
+                session: selectedSession,
+                semester: selectedSemester,
+                faculty: selectedFaculty,
+                department: selectedDepartment,
+                program: selectedProgram,
+                level: selectedLevel,
+                courses,
+                timestamp: serverTimestamp()
+            };
+
+            try {
+                await addDoc(collection(db, "registeredCourses", user.uid, "semesters"), data);
+                alert("Courses submitted successfully!");
+            } catch (error) {
+                console.error("Error submitting courses:", error);
+                alert("Submission failed.");
+            }
+        };
+
+        // Redirect if not logged in
+        onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                alert("Please login to access this page.");
+                window.location.href = "login.html";
+            }
+        });
+
+
+
+    import { signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+        signOut(auth)
+            .then(() => {
+                window.location.href = "landing_page.html";
+            })
+            .catch((error) => {
+                console.error("Logout error:", error);
+            });
+    });
+
+
+    </script>
+      
+
+
+</body>
+
+</html>

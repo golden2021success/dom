@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Dashboard</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f4f4f4;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #2B1176;
+      padding: 15px 20px;
+      color: white;
+    }
+
+    .logo img {
+      height: 40px;
+    }
+
+    .du {
+      font-size: 20px;
+      font-weight: bold;
+      margin-left: 10px;
+    }
+
+    .nav-links {
+      list-style: none;
+      display: flex;
+      margin-left: auto;
+    }
+
+    .nav-links li {
+      margin: 0 15px;
+    }
+
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      font-size: 16px;
+      transition: color 0.3s;
+    }
+
+    .nav-links a:hover {
+      color: #AE9719;
+    }
+
+    .logout-btn {
+      background-color: #AE9719;
+      border: none;
+      padding: 10px 15px;
+      color: white;
+      cursor: pointer;
+      transition: background 0.3s;
+      margin-left: 20px;
+    }
+
+    .logout-btn:hover {
+      background-color: #FFD700;
+    }
+
+    .profile-header {
+      background: linear-gradient(135deg, #2B1176, #AE9719);
+      color: white;
+      padding: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .profile-info {
+      text-align: left;
+    }
+
+    .profile-pic {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .profile-details {
+      background: white;
+      padding: 20px;
+      margin: 20px auto;
+      width: 90%;
+      border-radius: 10px;
+      box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .profile-details h3 {
+      color: #2B1176;
+      margin-bottom: 10px;
+    }
+
+    .profile-table p {
+      font-size: 16px;
+      margin: 10px 0;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid #ddd;
+      padding: 5px 0;
+    }
+
+    .profile-table p strong {
+      color: #2B1176;
+      min-width: 150px;
+      display: inline-block;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="logo">
+      <img src="du_logo.png" alt="Dominion University Logo">
+    </div>
+    <div class="du">DOMINION UNIVERSITY</div>
+    <ul class="nav-links">
+      <li><a href="dashboard.html">Profile</a></li>
+      <li><a href="enroll_courses.html">Enroll Courses</a></li>
+      <li><a href="registered_courses.html">Registered Courses</a></li>
+      <li><a href="print_slip.html">Print Slip</a></li>
+    </ul>
+    <button class="logout-btn" id="logoutBtn">Log Out</button>
+  </nav>
+
+  <!-- Profile Section -->
+  <section class="profile-header">
+    <div class="profile-info">
+      <img src="avatar.png" alt="Profile Picture" class="profile-pic">
+      <h2>Loading...</h2>
+      <p>...</p>
+    </div>
+  </section>
+
+  <!-- Profile Details -->
+  <section class="profile-details">
+    <h3>My Profile</h3>
+    <div class="profile-table">
+      <p><strong>First Name:</strong> Loading...</p>
+      <p><strong>Last Name:</strong> Loading...</p>
+      <p><strong>Middle Name:</strong> Loading...</p>
+      <p><strong>Matric No:</strong> Loading...</p>
+      <p><strong>Email:</strong> Loading...</p>
+    </div>
+  </section>
+
+  <script type="module">
+    import { auth, db } from './firebase-config.js';
+    import {
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      doc,
+      getDoc
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const logoutBtn = document.querySelector('.logout-btn');
+    const nameHeading = document.querySelector(".profile-info h2");
+    const emailMatricText = document.querySelector(".profile-info p");
+    const profileTable = document.querySelector(".profile-table");
+
+    logoutBtn.addEventListener('click', async () => {
+      await signOut(auth);
+      window.location.href = 'login_signup.html';
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = "login_signup.html";
+        return;
+      }
+
+      try {
+        const docRef = doc(db, "students", user.uid);
+        const docSnap = await getDoc(docRef);
+
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          nameHeading.textContent = `${data.firstname} ${data.lastname}`;
+          emailMatricText.textContent = `${data.email} | ${data.matric}`;
+
+          profileTable.innerHTML = `
+            <p><strong>First Name:</strong> ${data.firstname}</p>
+            <p><strong>Last Name:</strong> ${data.lastname}</p>
+            <p><strong>Middle Name:</strong> ${data.middlename}</p>
+            <p><strong>Matric No:</strong> ${data.matric}</p>
+            <p><strong>Email:</strong> ${data.email}</p>
+          `;
+        } else {
+          nameHeading.textContent = "No data found";
+          profileTable.innerHTML = "<p style='color:red;'>No student data in Firestore.</p>";
+        }
+      } catch (error) {
+        console.error("Error loading profile:", error);
+        profileTable.innerHTML = "<p style='color:red;'>Error loading profile data.</p>";
+      }
+    });
+
+
+  import { signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+  document.getElementById("logoutBtn").addEventListener("click", () => {
+    signOut(auth)
+      .then(() => {
+        window.location.href = "landing_page.html";
+      })
+      .catch((error) => {
+        console.error("Logout error:", error);
+      });
+  });
+
+
+
+  </script>
+</body>
+
+</html>

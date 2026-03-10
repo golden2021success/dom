@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Course Registration Slip</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #fff;
+            color: #000;
+            margin: 0;
+            padding: 0;
+        }
+
+        .navbar {
+            background-color: #2B1176;
+            color: #fff;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar nav a {
+            color: #fff;
+            margin-left: 15px;
+            text-decoration: none;
+        }
+
+        .navbar nav a:hover {
+            text-decoration: underline;
+        }
+
+        .navbar .logo {
+            display: flex;
+            align-items: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .navbar .logo img {
+            height: 30px;
+            margin-right: 10px;
+        }
+
+        .navbar .nav-links {
+            display: flex;
+            align-items: center;
+        }
+
+        .navbar .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        .navbar .nav-links a:hover {
+            color: #AE9719;
+        }
+
+        .navbar .logout-btn {
+            background-color: #AE9719;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-left: 20px;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .slip {
+            border: 2px solid #2B1176;
+            padding: 20px;
+            margin-bottom: 60px;
+            page-break-after: always;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #2B1176;
+            margin-bottom: 15px;
+        }
+
+        .header h2 {
+            margin: 5px 0;
+            color: #2B1176;
+        }
+
+        .sub-header {
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th,
+        td {
+            border: 1px solid #333;
+            padding: 6px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #AE9719;
+            color: #fff;
+        }
+
+        .footer {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .signature-space {
+            margin-top: 40px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .signature-box {
+            width: 45%;
+            text-align: center;
+        }
+
+        .signature-box p {
+            border-top: 1px solid #000;
+            margin-top: 50px;
+            padding-top: 5px;
+        }
+
+        .print-btn {
+            padding: 10px 20px;
+            background: #2B1176;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            margin: 10px 0;
+        }
+
+        @media print {
+
+            .print-btn,
+            .navbar {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="navbar">
+        <div class="logo">
+            <img src="du_logo.png" alt="Logo"> DOMINION UNIVERSITY
+        </div>
+        <div class="nav-links">
+            <a href="profile.html">Profile</a>
+            <a href="enroll_courses.html">Enroll Courses</a>
+            <a href="registered_courses.html">Registered Courses</a>
+            <a href="print_slip.html">Print Slip</a>
+            <button class="logout-btn" id="logoutBtn">Log Out</button>
+        </div>
+    </div>
+
+    <!-- <div class="content">
+        <div id="slips-container">Loading...</div>
+    </div> -->
+    <div class="content">
+        <div id="slips-container">Loading...</div>
+        <button class="print-btn" onclick="window.print()">🖨️ Print Slip</button>
+    </div>
+
+    <!-- Main Module Script -->
+    <script type="module">
+        import { auth, db } from './firebase-config.js';
+        import {
+            collection,
+            getDocs,
+            doc,
+            getDoc
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import {
+            onAuthStateChanged,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+        const container = document.getElementById("slips-container");
+
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                alert("Please log in to view your course slip.");
+                window.location.href = 'login.html';
+                return;
+            }
+
+            let fullName = "";
+            let matricNo = "";
+
+            try {
+                const studentDoc = await getDoc(doc(db, "students", user.uid));
+                if (studentDoc.exists()) {
+                    const data = studentDoc.data();
+                    fullName = `${data.firstName} ${data.middleName || ''} ${data.lastName}`;
+                    matricNo = data.matricNo || "";
+                }
+            } catch (err) {
+                console.error("Error fetching student info:", err);
+            }
+
+            const semestersRef = collection(db, 'registeredCourses', user.uid, 'semesters');
+            const snapshot = await getDocs(semestersRef);
+
+            if (snapshot.empty) {
+                container.innerHTML = "<p>No course registration found.</p>";
+                return;
+            }
+
+            let grouped = {};
+
+            snapshot.forEach(doc => {
+                const data = doc.data();
+                const semesterKey = `${data.semester} - ${data.session}`;
+                if (!grouped[semesterKey]) grouped[semesterKey] = [];
+                grouped[semesterKey].push(data);
+            });
+
+            container.innerHTML = '';
+
+            for (const key in grouped) {
+                grouped[key].forEach(entry => {
+                    const slipDiv = document.createElement('div');
+                    slipDiv.className = 'slip';
+
+                    const studentInfo = `
+            <div class="header">
+              <h2>Dominion University</h2>
+              <h3>Course Registration Slip</h3>
+            </div>
+            <div class="sub-header">
+              <strong>Name:</strong>Alao Glory<br>   ${fullName}
+              <strong>Matric Number:</strong>DU0634<br>  ${matricNo}
+              <strong>Session:</strong> ${entry.session}<br>
+              <strong>Semester:</strong> ${entry.semester}<br>
+              <strong>Faculty:</strong> ${entry.faculty}<br>
+              <strong>Department:</strong> ${entry.department}<br>
+              <strong>Program:</strong> ${entry.program}<br>
+              <strong>Level:</strong> ${entry.level}
+            </div>
+          `;
+
+                    let totalUnits = 0;
+                    let rows = '';
+                    entry.courses.forEach(course => {
+                        totalUnits += course.unit;
+                        rows += `
+              <tr>
+                <td>${course.code}</td>
+                <td>${course.title}</td>
+                <td>${course.unit}</td>
+                <td>${course.status || 'Registered'}</td>
+              </tr>
+            `;
+                    });
+
+                    const courseTable = `
+            <table>
+              <thead>
+                <tr>
+                  <th>Course Code</th>
+                  <th>Course Title</th>
+                  <th>Credit Unit</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+            <div class="footer">Total Units: ${totalUnits}</div>
+            <div class="signature-space">
+              <div class="signature-box">
+                <p>Student's Signature</p>
+              </div>
+              <div class="signature-box">
+                <p>HOD's Signature</p>
+              </div>
+            </div>
+            <button class="print-btn" onclick="printSlip(this)">🖨️ Print This Slip</button>
+          `;
+
+                    slipDiv.innerHTML = studentInfo + courseTable;
+                    container.appendChild(slipDiv);
+                });
+            }
+        });
+
+        document.getElementById("logoutBtn").addEventListener("click", () => {
+            signOut(auth)
+                .then(() => {
+                    window.location.href = "landing_page.html";
+                })
+                .catch((error) => {
+                    console.error("Logout error:", error);
+                });
+        });
+    </script>
+
+    <!-- Non-module Script for Global Access to printSlip() -->
+    <script>
+        function printSlip(button) {
+            const slipContent = button.closest('.slip').outerHTML;
+            const newWin = window.open('', '', 'width=900,height=650');
+            newWin.document.write(`
+        <html>
+          <head>
+            <title>Print Slip</title>
+            <style>
+              body { font-family: 'Segoe UI', sans-serif; padding: 20px; }
+              table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+              th, td { border: 1px solid #000; padding: 6px; text-align: left; }
+              th { background: #AE9719; color: #fff; }
+              .header h2 { color: #2B1176; }
+              .footer { margin-top: 10px; font-weight: bold; }
+              .signature-space { margin-top: 40px; display: flex; justify-content: space-between; }
+              .signature-box { width: 45%; text-align: center; }
+              .signature-box p { border-top: 1px solid #000; margin-top: 50px; padding-top: 5px; }
+              button { display: none; }
+            </style>
+          </head>
+          <body>${slipContent}</body>
+        </html>
+      `);
+            newWin.document.close();
+            newWin.focus();
+            newWin.print();
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Online Course Registration System | PHP</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            /* background-color: #5890da; */
+            color: white;
+            /* text-align: center; */
+            background: url('du_back.png') no-repeat center center fixed;
+            background-size: cover;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('du_back.png') no-repeat center center fixed;
+            background-size: cover;
+            filter: blur(8px);
+            /* Adjust the blur level */
+            z-index: -1;
+        }
+
+        .navbar {
+            display: flex;
+            align-items: center;
+            padding: 10px 20px;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo img {
+            height: 50px;
+            padding-right: 15px;
+        }
+
+        .du {
+            font-size: 25px;
+            font-weight: bold;
+            color: #6D5448;
+            font-weight: bolder;
+        }
+
+        .container {
+            margin-top: 100px;
+            /* Push content below navbar */
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            height: 60vh;
+            position: relative;
+            /* Keeps content above the blurred background */
+            z-index: 1;
+        }
+
+        .button-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        p {
+            font-size: small;
+        }
+
+        .admin {
+            background-color: #2B1176;
+            font-weight: bold;
+            color: #AE9719;
+            padding: 10px 20px;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: 0.3s ease-in-out;
+        }
+
+        .admin:hover {
+            background-color: #AE9719;
+            color: #2B1176;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo">
+            <img src="du_logo.png" alt="Dominion University Logo">
+        </div>
+        <div class="du">DOMINION UNIVERSITY</div>
+    </nav>
+    <div class="container">
+        <h1>ONLINE COURSE REGISTRATION</h1>
+        <p>STRESS FREE COURSE REGISTRATION SYSTEM</p>
+
+        <div class="button-container">
+            <a href="login_signup.html">
+            <button id="enroll-btn" class="admin">ENROLL YOUR COURSE</button>
+            </a>
+        </div>
+    </div>
+
+
+    <script>
+        document.getElementById("enroll-btn").addEventListener("click", function () {
+            window.location.href = "login_signup.html";
+        });
+    </script>
+</body>
